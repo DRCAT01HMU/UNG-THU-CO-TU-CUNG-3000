@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc nghiệm Ung thư Cổ tử cung - TEAMDRCAT</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            background-color: #F0F8FF;
+            color: #333;
+            position: relative;
+            overflow-x: hidden;
+        }
+        .watermark {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-30deg);
+            font-size: 10vw;
+            color: rgba(0, 121, 107, 0.05);
+            font-weight: 700;
+            z-index: 0;
+            pointer-events: none;
+            user-select: none;
+        }
+        .quiz-container, .results-container {
+            position: relative;
+            z-index: 1;
+        }
+        .question-card {
+            background-color: white;
+            border-left: 5px solid #00796B;
+            transition: all 0.3s ease;
+        }
+        .question-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        .option-label {
+            display: block;
+            padding: 12px 16px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .option-label:hover {
+            background-color: #E0F2F1;
+            border-color: #00796B;
+        }
+        input[type="radio"]:checked + .option-label {
+            background-color: #B2DFDB;
+            border-color: #00796B;
+            font-weight: 500;
+        }
+        input[type="radio"] {
+            display: none;
+        }
+        .btn {
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+        .result-correct {
+            background-color: #E8F5E9;
+            border-left-color: #4CAF50;
+        }
+        .result-incorrect {
+            background-color: #FFEBEE;
+            border-left-color: #F44336;
+        }
+        .correct-answer-highlight {
+            color: #388E3C;
+            font-weight: 700;
+        }
+         .user-answer-highlight-wrong {
+            color: #D32F2F;
+            text-decoration: line-through;
+        }
+        .header-icon {
+            display: inline-block;
+            animation: bounce 2s infinite;
+        }
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateY(0);
+            }
+            40% {
+                transform: translateY(-15px);
+            }
+            60% {
+                transform: translateY(-7px);
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div class="watermark">TEAMDRCAT</div>
+
+    <div class="container mx-auto p-4 md:p-8 max-w-4xl">
+        <header class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-teal-700">
+                <span class="header-icon">🩺</span> ÔN TẬP CÙNG TEAMDRCAT
+            </h1>
+        </header>
+
+        <div id="quiz-container">
+            <!-- Questions will be dynamically inserted here -->
+        </div>
+
+        <div id="results-container" class="hidden">
+             <div id="score" class="text-center mb-6 p-6 bg-white rounded-lg shadow-lg"></div>
+            <!-- Results will be dynamically inserted here -->
+        </div>
+
+        <div class="text-center mt-8">
+            <button id="submit-btn" class="btn bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 px-8 rounded-lg text-lg">
+                Nộp bài
+            </button>
+            <button id="retry-btn" class="btn bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg text-lg hidden">
+                Làm lại
+            </button>
+        </div>
+
+        <footer class="text-center mt-12">
+            <p class="font-bold text-teal-800">DỮ LIỆU ĐƯỢC BIÊN SOẠN VÀ TỔNG HỢP BỞI TEAMDRCAT</p>
+        </footer>
+    </div>
+
+    <script>
+        const quizData = [
+            { question: "Điều nào sau đây không phải là một đồng yếu tố gây ung thư cổ tử cung:", options: ["Hút thuốc lá.", "Hoạt động tình dục sớm.", "Có nhiều bạn tình.", "Bắt đầu có kinh sớm.", "Suy giảm miễn dịch."], correctAnswer: "Bắt đầu có kinh sớm.", explanation: "Bắt đầu có kinh sớm (dậy thì sớm) không phải là yếu tố nguy cơ trực tiếp của ung thư cổ tử cung. Các yếu tố nguy cơ chính bao gồm nhiễm HPV, hút thuốc lá, quan hệ tình dục sớm, nhiều bạn tình và suy giảm miễn dịch." },
+            { question: "Ung thư có tổn thương lâm sàng khu trú ở cổ tử cung, kích thước sang thương < 4cm thì được xếp vào giai đoạn nào?", options: ["Ia1.", "Ia2.", "Ib1.", "Ib2.", "IIa."], correctAnswer: "Ib1.", explanation: "Theo phân loại FIGO, giai đoạn Ib1 là ung thư khu trú ở cổ tử cung với kích thước tổn thương lớn nhất < 4 cm." },
+            { question: "Chọn một câu đúng về ung thư cổ tử cung:", options: ["Ung thư tế bào tuyến có tiên lượng xấu hơn ung thư tế bào gai.", "Ung thư giai đoạn I thì chưa có xâm lấn hạch.", "Dạng xâm nhiễm là thể lâm sàng thường gặp nhất.", "Đặc điểm của giai đoạn IIa là đã xâm lấn cổ tử cung nhưng chưa đến âm đạo.", "Triệu chứng lâm sàng thường gặp nhất là huyết trắng có lẫn máu."], correctAnswer: "Ung thư tế bào tuyến có tiên lượng xấu hơn ung thư tế bào gai.", explanation: "Ung thư biểu mô tuyến (adenocarcinoma) thường khó phát hiện ở giai đoạn sớm và ít nhạy cảm với xạ trị hơn so với ung thư biểu mô tế bào gai, do đó tiên lượng thường xấu hơn." },
+            { question: "Trong những yếu tố sau đây, yếu tố nào được xem như có nhiều liên quan với tân sinh biểu mô cổ tử cung nhất:", options: ["Human Papilloma virus (HPV) 6, 11.", "HPV 16, 18.", "Herpes simplex nhóm 1.", "Giao hợp sớm dưới 17 tuổi.", "Giang mai."], correctAnswer: "HPV 16, 18.", explanation: "Nhiễm Human Papillomavirus (HPV), đặc biệt là các type nguy cơ cao như 16 và 18, là nguyên nhân chính gây ra hơn 70% các trường hợp ung thư cổ tử cung." },
+            { question: "Vị trí xuất hiện tân sinh trong biểu mô cổ tử cung là:", options: ["Ranh giới giữa biểu mô lát và biểu mô trụ.", "Bên dưới các nang Naboth ở cổ tử cung.", "Biểu mô tuyến của kênh cổ tử cung.", "Biểu mô lát của cổ ngoài.", "Vùng chuyển tiếp hoặc chuyển sản (transformation zone) ở cổ tử cung."], correctAnswer: "Vùng chuyển tiếp hoặc chuyển sản (transformation zone) ở cổ tử cung.", explanation: "Vùng chuyển tiếp là nơi biểu mô lát và biểu mô trụ gặp nhau. Đây là khu vực tế bào biến đổi liên tục, rất nhạy cảm với sự tấn công của HPV và là nơi hầu hết các tổn thương tiền ung thư bắt đầu." },
+            { question: "Chọn câu SAI, liên quan đến tân sinh trong biểu mô cổ tử cung:", options: ["Một tân sinh trong biểu mô có thể do nhiều loại HPV.", "Có thể tầm soát bằng phương pháp tế bào âm đạo (Pap smear).", "Tất cả tổn thương tân sinh trong biểu mô sớm hay muộn cũng sẽ tiến đến ung thư cổ tử cung.", "Soi cổ tử cung là một công cụ không thể thiếu để chẩn đoán tân sinh trong biểu mô cổ tử cung.", "Trong đa số trường hợp chỉ cần điều trị bảo tồn là đủ."], correctAnswer: "Tất cả tổn thương tân sinh trong biểu mô sớm hay muộn cũng sẽ tiến đến ung thư cổ tử cung.", explanation: "Không phải tất cả các tổn thương tân sinh trong biểu mô (CIN) đều sẽ tiến triển thành ung thư. Nhiều trường hợp CIN 1 có thể tự khỏi mà không cần điều trị." },
+            { question: "Về phân loại ung thư CTC theo FIGO, chọn 1 câu sai:", options: ["Luôn luôn được sử dụng", "Phân loại TNM được ưa chuộng hơn", "Nó chỉ dựa trên khám lâm sàng", "Giai đoạn O là ung thư trong liên bào, tế bào ung thư chưa lan vào lớp đệm và chưa phá vỡ màng đáy"], correctAnswer: "Phân loại TNM được ưa chuộng hơn", explanation: "Phân loại FIGO là hệ thống phân loại chính và được sử dụng rộng rãi nhất trên toàn cầu cho các ung thư phụ khoa, bao gồm cả ung thư cổ tử cung. Phân loại TNM ít được ưa chuộng hơn trong thực hành lâm sàng đối với bệnh này." },
+            { question: "Các yếu tố tiên lượng trong ung thư CTC sau đây đều đúng, NGOẠI TRỪ:", options: ["Phụ thuộc vào tuổi người bệnh", "Phụ thuộc vào giai đoạn theo FIGO", "Phụ thuộc vào kích thước khối u", "Phụ thuộc vào sự lan tràn hạch"], correctAnswer: "Phụ thuộc vào tuổi người bệnh", explanation: "Tuổi không phải là yếu tố tiên lượng độc lập quan trọng nhất. Các yếu tố chính ảnh hưởng đến tiên lượng là giai đoạn bệnh (FIGO), kích thước khối u, tình trạng di căn hạch và loại mô học." },
+            { question: "Trong điều trị ung thư CTC giai đoạn IIa, người ta không dùng phương pháp:", options: ["Xạ trị trước mổ", "Cắt TC hoàn toàn mở rộng + nạo vét hạch", "Xạ trị sau mổ", "Hóa chất đơn thuần"], correctAnswer: "Hóa chất đơn thuần", explanation: "Hóa chất đơn thuần không phải là phương pháp điều trị triệt căn cho ung thư cổ tử cung giai đoạn IIa. Điều trị chuẩn thường là phẫu thuật (cắt tử cung Wertheim-Meigs) hoặc hóa xạ trị đồng thời." },
+            { question: "Nguy cơ cao trong ung thư CTC là loại virus sau:", options: ["CMV", "Herpes type 1 (HSV 1)", "HSV 2", "HPV type 16"], correctAnswer: "HPV type 16", explanation: "HPV type 16 và 18 là hai chủng virus nguy cơ cao, chịu trách nhiệm cho phần lớn các trường hợp ung thư cổ tử cung trên toàn thế giới." },
+            { question: "Về đặc điểm của ung thư CTC giai đoạn IIa, chọn câu đúng nhất:", options: ["Khối u lan xuống AĐ hoặc dây chằng rộng nhưng chưa tới thành chậu", "Khối u lan xuống AĐ hoặc dây chằng rộng nhưng chưa tới 1/3 dưới AĐ", "Khối u lan chưa tới 1/3 dưới AĐ hoặc dây chằng rộng nhưng chưa tới thành chậu", "Khối u lan xuống tới 1/3 dưới AĐ hoặc dây chằng rộng nhưng chưa tới thành chậu"], correctAnswer: "Khối u lan chưa tới 1/3 dưới AĐ hoặc dây chằng rộng nhưng chưa tới thành chậu", explanation: "Theo FIGO, giai đoạn IIa là ung thư đã lan ra ngoài cổ tử cung đến 2/3 trên âm đạo nhưng chưa xâm lấn vào các dây chằng rộng (parametrium)." },
+            { question: "Yếu tố nào sau đây không phải là yếu tố nguy cơ gây ung thư cổ TC?", options: ["Dậy thì sớm", "Có tổn thương cổ TC kéo dài, không điều trị triệt để", "Có quan hệ tình dục ở tuổi rất trẻ và quan hệ tình dục với nhiều người", "Nhiễm Virus HPV"], correctAnswer: "Dậy thì sớm", explanation: "Dậy thì sớm không được coi là một yếu tố nguy cơ trực tiếp. Các yếu tố nguy cơ chính liên quan đến hoạt động tình dục và nhiễm HPV." },
+            { question: "Theo bảng lâm sàng của FIGO về ung thư cổ TC, giai đoạn 0 là:", options: ["Ung thư mới xâm lấn qua màng đáy", "Ung thư trong liên bào", "Ung thư mới khu trú tại cổ TC", "Ung thư xâm lấn chưa lan đến thành chậu"], correctAnswer: "Ung thư trong liên bào", explanation: "Giai đoạn 0 (ung thư tại chỗ, carcinoma in situ) là khi các tế bào bất thường chỉ được tìm thấy ở lớp bề mặt của cổ tử cung và chưa xâm lấn vào các mô sâu hơn." },
+            { question: "Để chẩn đoán xác định ung thư cổ TC xâm lấn, cần phải:", options: ["Xét nghiệm tế bào học cổ TC ( Pap’smear )", "Test Schiller", "Soi cổ tử cung", "Sinh thiết cổ TC"], correctAnswer: "Sinh thiết cổ TC", explanation: "Sinh thiết là 'tiêu chuẩn vàng' để chẩn đoán xác định ung thư. Mẫu mô được lấy từ vùng nghi ngờ và kiểm tra dưới kính hiển vi để tìm tế bào ung thư." },
+            { question: "Để phòng tránh ung thư cổ TC, cần hướng dẫn cộng đồng các vấn đề sau, NGOẠI TRỪ:", options: ["Vệ sinh phụ nữ, tránh viêm sinh dục", "Giáo dục giới tính, sinh hoạt tình dụch lành mạnh", "Siêu âm định kỳ", "Khám phụ khoa định kỳ / Sinh đẻ có hướng dẫn"], correctAnswer: "Siêu âm định kỳ", explanation: "Siêu âm không phải là phương pháp tầm soát ung thư cổ tử cung. Các biện pháp phòng ngừa hiệu quả bao gồm tiêm vắc-xin HPV, khám phụ khoa và làm xét nghiệm Pap smear định kỳ." },
+            { question: "Điều trị ung thư cổ TC bằng cách khoét chóp cổ TC có chỉ định trong trường hợp nào sau đây?", options: ["Ung thư cổ TC ở người đang mang thai", "Ung thư cổ TC giai đoạn 0 ở phụ nữ còn trẻ", "Khi trên vi thể tổn thương ung thư chỉ xâm lấn qua màng đáy < 10mm", "Ung thư tế bào tuyến cổ TC"], correctAnswer: "Ung thư cổ TC giai đoạn 0 ở phụ nữ còn trẻ", explanation: "Khoét chóp là phương pháp vừa chẩn đoán vừa điều trị, loại bỏ vùng tổn thương mà vẫn bảo tồn tử cung, phù hợp cho phụ nữ trẻ bị ung thư tại chỗ và còn mong muốn có con." },
+            { question: "Tổn thương CIN ở cổ tử cung có thể được xác định qua:", options: ["Soi cổ tử cung", "Giải phẫu bệnh lý/mô học", "Xét nghiệm sinh hóa/ huyết học", "Khám lâm sàng"], correctAnswer: "Giải phẫu bệnh lý/mô học", explanation: "Chẩn đoán xác định CIN (tân sinh trong biểu mô cổ tử cung) phải dựa vào kết quả giải phẫu bệnh (mô học) của mẫu sinh thiết từ cổ tử cung." },
+            { question: "Tổn thương CIN III ở cổ tử cung là tổn thương loạn sản:", options: ["Loạn sản < 1/3 lớp biểu mô", "Loạn sản < 1/2 lớp biểu mô", "Loạn sản < 2/3 lớp biểu mô", "Loạn sản > 2/3 lớp biểu mô"], correctAnswer: "Loạn sản > 2/3 lớp biểu mô", explanation: "CIN III (loạn sản nặng hoặc ung thư tại chỗ) là khi các tế bào bất thường chiếm toàn bộ hoặc hơn 2/3 chiều dày của lớp biểu mô." },
+            { question: "Yếu tố nào sau đây không phải là yếu tố nguy cơ cao gây tổn thương CIN- tiền ung thư cổ tử cung:", options: ["Nghiện rượu", "Nghiện thuốc lá", "Nhiễm vi rut HPV", "Nhiễm vi rút HIV"], correctAnswer: "Nghiện rượu", explanation: "Nghiện rượu không phải là yếu tố nguy cơ trực tiếp. Trong khi đó, hút thuốc lá, nhiễm HPV và HIV (gây suy giảm miễn dịch) đều là những yếu tố nguy cơ đã được chứng minh." },
+            { question: "Triệu chứng lâm sàng đặc trưng cho tổn thương CIN ở cổ tử cung là:", options: ["Ra khí hư âm đạo", "Cổ tử cung có tổn thương viêm, sùi", "Cổ tử cung có tổn thương lộ tuyến", "Cả A, B, C đều sai"], correctAnswer: "Cả A, B, C đều sai", explanation: "Tổn thương tiền ung thư (CIN) thường không có triệu chứng lâm sàng rõ rệt. Đó là lý do tại sao việc tầm soát định kỳ qua Pap smear lại quan trọng." },
+            { question: "Khi lâm sàng nghi ngờ tổn thương tiền ung thư cổ tử cung, các thăm dò đầu tiên cần làm là:", options: ["Soi cổ tử cung", "Làm tế bào học cổ tử cung/ Pap’smear", "Sinh thiết cổ tử cung", "Chỉ A, B đúng"], correctAnswer: "Chỉ A, B đúng", explanation: "Khi có nghi ngờ, bước đầu tiên là thực hiện các xét nghiệm tầm soát và chẩn đoán không xâm lấn như Pap smear và soi cổ tử cung để xác định vùng bất thường trước khi quyết định sinh thiết." },
+            { question: "Những yếu tố nào sau đây là thuận lợi cho tổn thương CIN ở cổ tử cung:", options: ["Hoạt động tình dục từ khi còn rất trẻ", "Có nhiều bạn tình", "Nghiện thuốc lá", "Cả A, B, C đều đúng"], correctAnswer: "Cả A, B, C đều đúng", explanation: "Tất cả các yếu tố trên đều làm tăng nguy cơ nhiễm HPV và/hoặc làm suy yếu khả năng phòng vệ của cơ thể chống lại virus, từ đó tạo điều kiện cho tổn thương CIN phát triển." },
+            { question: "Yếu tố nào sau đây là thuận lợi cho tổn thương CIN ở cổ tử cung", options: ["Đẻ nhiều lần", "Đẻ non", "Đẻ thai già tháng", "Đẻ có kèm theo sản giật"], correctAnswer: "Đẻ nhiều lần", explanation: "Đẻ nhiều lần (đặc biệt từ 3 lần trở lên) được coi là một yếu tố nguy cơ. Nguyên nhân có thể liên quan đến sự thay đổi nội tiết tố và tổn thương cổ tử cung trong quá trình sinh đẻ." },
+            { question: "CIN là tổn thương được đặc trưng bởi:", options: ["Lộ tuyến cổ tử cung", "Sự loạn sản của tế bào biểu mô cổ tử cung", "Mức độ xâm lấn của tế bào K", "Mức độ viêm cổ tử cung"], correctAnswer: "Sự loạn sản của tế bào biểu mô cổ tử cung", explanation: "CIN (Cervical Intraepithelial Neoplasia) có nghĩa là tân sinh trong biểu mô cổ tử cung, được định nghĩa bởi sự phát triển và trưởng thành bất thường (loạn sản) của các tế bào biểu mô." },
+            { question: "Khi khám phụ khoa định kỳ, cần làm tế bào học âm đao cổ tử cung Pap’mear để:", options: ["Phân biệt chủng vi khuẩn gây viêm âm đạo cổ tử cung", "Đánh giá mức độ tổn thương viêm cổ tử cung", "Phát hiện sự có mặt của tế bào ung thư cổ tử cung", "Đánh giá mức độ lộ tuyến cổ tử cung"], correctAnswer: "Phát hiện sự có mặt của tế bào ung thư cổ tử cung", explanation: "Mục đích chính của xét nghiệm Pap smear là để sàng lọc, phát hiện sớm các tế bào bất thường, tiền ung thư hoặc ung thư trên bề mặt cổ tử cung." },
+            { question: "Để chẩn đoán chính xác ung thư cổ tử cung, cần:", options: ["Làm tế bào học âm đao cổ tử cung Pap’mear", "Sinh thiết cổ tử cung", "Soi cổ tử cung", "Siêu âm kết hợp nạo sinh thiết buồng tử cung"], correctAnswer: "Sinh thiết cổ tử cung", explanation: "Trong khi Pap smear là xét nghiệm tầm soát, sinh thiết mới là phương pháp cung cấp chẩn đoán mô học cuối cùng và xác định chắc chắn sự hiện diện của ung thư." },
+            { question: "Để phát hiện sớm ung thư cổ tử cung, khi khám phụ khoa thường quy cần chú ý:", options: ["Siêu âm đầu dò âm đạo và soi cổ tử cung", "Soi cổ tử cung và làm test HPV", "Soi cổ tử cung và làm Pap’mear", "Soi cổ tử cung và làm test Schiller"], correctAnswer: "Soi cổ tử cung và làm Pap’mear", explanation: "Sự kết hợp giữa Pap smear (phát hiện tế bào bất thường) và soi cổ tử cung (quan sát trực tiếp và định vị tổn thương) là phương pháp hiệu quả để phát hiện sớm các tổn thương tiền ung thư." },
+            { question: "Câu nào sau đây không đúng về các yếu tố nguy cơ của ung thư cổ tử cung?", options: ["Đẻ nhiều (hơn 5 con)", "Hoạt động sinh lý sớm và phức tạp", "Tuổi từ 20-30 tuổi", "Có tiền sử viêm nhiễm đường sinh dục papilloma virus hay herpes virus", "Suy giảm hệ thống miễn dịch"], correctAnswer: "Tuổi từ 20-30 tuổi", explanation: "Đỉnh cao của ung thư cổ tử cung xâm lấn thường ở độ tuổi 45-55. Độ tuổi 20-30 là thời điểm thường phát hiện các tổn thương tiền ung thư (CIN) hơn." },
+            { question: "Ung thư cổ tử cung xâm lấn khi", options: ["Các lớp tế bào xuất hiện phân tầng", "Tế bào xuất hiện sự phân bào bất thường dạng nhân quái nhân chia", "Các tế bào biểu mô tăng sinh phá huỷ lớp màng đáy", "Tổ chức phía trong ống cổ tử cung bị xâm lấn", "C, D đúng"], correctAnswer: "Các tế bào biểu mô tăng sinh phá huỷ lớp màng đáy", explanation: "Định nghĩa của ung thư xâm lấn là khi các tế bào ung thư đã phá vỡ màng đáy và bắt đầu lan vào lớp mô đệm bên dưới, có khả năng di căn xa." },
+            { question: "Ung thư cổ tử cung thường xuất phát từ", options: ["Biểu mô lát", "Biểu mô trụ", "Vùng chuyển tiếp", "Từ thân tử cung xuống", "A,B,C,D đúng."], correctAnswer: "Vùng chuyển tiếp", explanation: "Vùng chuyển tiếp (ranh giới giữa biểu mô lát và biểu mô trụ) là nơi hoạt động tế bào mạnh nhất và nhạy cảm nhất với các tác nhân gây ung thư như HPV." },
+            { question: "Ung thư cổ tử cung thường di căn theo:", options: ["Đường bạch mạch", "Đường tĩnh mạch", "Tổ chức liên kết lân cận", "Theo bề mặt của cơ quan sinh dục", "A,B,C,D đúng"], correctAnswer: "Đường bạch mạch", explanation: "Con đường di căn chính và sớm nhất của ung thư cổ tử cung là qua hệ thống bạch huyết đến các hạch bạch huyết vùng chậu và cạnh động mạch chủ." },
+            { question: "Mục đích của tế bào học âm đạo (Papanicolaou):", options: ["Nhằm loại trừ ung thư cổ tử cung", "Nhằm phát hiện các vi khuẩn gây bệnh", "Đánh giá thương tổn của cổ tử cung", "Nhằm phát hiện sự hiện diện của tế bào ung thư", "Nếu tế bào nhóm III là có sự hiện diện của tế bào ung thư"], correctAnswer: "Nhằm phát hiện sự hiện diện của tế bào ung thư", explanation: "Xét nghiệm Papanicolaou (Pap smear) là một phương pháp sàng lọc tế bào học để phát hiện các tế bào bất thường hoặc tế bào ung thư từ cổ tử cung." },
+            { question: "Mục đích của soi cổ tử cung:", options: ["Để chẩn đoán xác định ung thư cổ tử cung", "Để chẩn đoán giai đoạn của ung thư cổ tử cung", "Để tìm sự hiện diện của tế bào ung thư", "Nhằm loại trừ ung thư cổ tử cung", "Cho phép ta thấy được vùng nghi ngờ"], correctAnswer: "Cho phép ta thấy được vùng nghi ngờ", explanation: "Soi cổ tử cung sử dụng kính phóng đại để quan sát chi tiết bề mặt cổ tử cung, giúp xác định vị trí, ranh giới các tổn thương bất thường và hướng dẫn sinh thiết chính xác." },
+            { question: "Để chẩn đoán chính xác và đầy đủ ung thư cổ tử cung, ta cần:", options: ["Triệu chứng lâm sàng và siêu âm bụng", "Triệu chứng lâm sàng và soi cổ tử cung", "Siêu âm và soi cổ tử cung", "Chỉ cần làm tế bào học âm đạo", "Tế bào học âm đạo, soi cổ tử cung và sinh thiết"], correctAnswer: "Tế bào học âm đạo, soi cổ tử cung và sinh thiết", explanation: "Đây là 'bộ ba' chẩn đoán: Pap smear để tầm soát, soi cổ tử cung để định vị tổn thương và sinh thiết để chẩn đoán xác định về mặt mô học." },
+            { question: "Chọn câu đúng nhất về tiên lượng ung thư cổ tử cung:", options: ["Tuổi của bệnh nhân", "Ung thư biểu mô tuyến hay biểu mô lát", "Giai đoạn và kích thước của khối ung thư", "Mức độ chảy máu", "Ung thư xâm lấn"], correctAnswer: "Giai đoạn và kích thước của khối ung thư", explanation: "Giai đoạn bệnh theo FIGO, phản ánh mức độ lan rộng của khối u, là yếu tố tiên lượng quan trọng nhất quyết định đến kế hoạch điều trị và khả năng sống còn của bệnh nhân." },
+            { question: "Theo bảng phân loại lâm sàng của FIGO về ung thư cổ tử cung giai đoạn II b", options: ["Ung thư còn giới hạn ở cổ tử cung", "Khi tổ chức ung thư vượt quá cổ tử cung lan đến 1/3 trên âm dạo", "Khi ung thư lan đến bàng quang", "Khi ung thư lan đến 1/3 dưới âm đạo", "Khi ung thư lan đến 1/3 trên âm đạo và vùng nền dây chằng rộng"], correctAnswer: "Khi ung thư lan đến 1/3 trên âm đạo và vùng nền dây chằng rộng", explanation: "Giai đoạn IIb được xác định khi ung thư đã lan ra ngoài cổ tử cung và xâm lấn vào mô xung quanh tử cung (dây chằng rộng - parametrium)." },
+            { question: "Theo bảng phân loại lâm sàng của FiGO về ung thư cổ tử cung giai đoạn II a là:", options: ["Khi ung thư lan đến 1/3 trên âm đạo nhưng chưa xâm lấn đến nền dây chằng rộng", "Khi ung thư lan đến 1/3 trên âm đạo và đã xâm lấn đến nền dây chằng rộng", "Khi ung thư lan đến bàng quang và trực tràng", "Khi ung thư lan đến 1/3 dưới âm đạo nhưng chưa tới vách chậu", "Khi ung thư lan đến 1/3 dưới âm đạo và đã lan tới vách chậu"], correctAnswer: "Khi ung thư lan đến 1/3 trên âm đạo nhưng chưa xâm lấn đến nền dây chằng rộng", explanation: "Giai đoạn IIa là ung thư đã lan đến 2/3 trên của âm đạo nhưng chưa xâm lấn vào các mô cạnh cổ tử cung (dây chằng rộng)." },
+            { question: "Ung thư trong liên bào cổ tử cung", options: ["Còn gọi là ung thư tại chổ", "Tổ chức liên kết bị xâm lấn dưới 3mm", "Chỉ di căn tại 1 -2 hạch dọc động mạch chậu trong", "Cần được chỉ định cắt tử cung toàn phần rộng rải", "A,D đúng"], correctAnswer: "Còn gọi là ung thư tại chổ", explanation: "Ung thư trong liên bào (Carcinoma in situ - CIS) là giai đoạn 0, tức là ung thư chỉ nằm ở lớp bề mặt, chưa xâm lấn nên còn được gọi là ung thư tại chỗ." },
+            { question: "Các bất thường về mặt tế bào của ung thư trong liên bào cổ tử cung", options: ["Kích thước nhân bình thường", "Kích thước nhân lớn không đồng đều", "Chất nhiễm sắc đậm đặc", "Duy trì hiện tượng phân tầng", "B,C đúng"], correctAnswer: "B,C đúng", explanation: "Đặc điểm của tế bào ác tính bao gồm nhân lớn, không đều, tăng sắc (chất nhiễm sắc đậm đặc), và tỷ lệ nhân/bào tương tăng." },
+            { question: "Ung thư xâm lấn cổ tử cung", options: ["Dạng biểu mô lát chiếm 90%,biểu mô trụ chiếm 10%", "Dạng biểu mô lát chiếm 95%,biểu mô trụ chiếm 5%", "Được gọi là ung thư xâm lấn vi thể nếu màng đáy bị phá vỡ và khối u có kích thước dưới 5mm", "A,C đúng", "B,C đúng"], correctAnswer: "B,C đúng", explanation: "Ung thư biểu mô tế bào vảy (lát) chiếm khoảng 95%, biểu mô tuyến chiếm khoảng 5%. Vi xâm lấn giai đoạn IA1 được định nghĩa là độ sâu xâm lấn ≤ 5 mm và chiều ngang ≤ 7 mm." },
+            { question: "Triệu chứng ra máu âm đạo trong ung thư cổ tử cung", options: ["Rong kinh", "Cường kinh", "Thống kinh", "Ra máu âm đạo bất thường giữa kỳ kinh, sau giao hợp", "Kinh thưa"], correctAnswer: "Ra máu âm đạo bất thường giữa kỳ kinh, sau giao hợp", explanation: "Ra máu sau giao hợp là một trong những triệu chứng sớm và đặc hiệu nhất của ung thư cổ tử cung, do bề mặt khối u mỏng manh, dễ vỡ và chảy máu khi có tác động." },
+            { question: "Các tổn thương tiền lâm sàng của ung thư cổ tử cung, chọn câu đúng nhất", options: ["CTC phì đại", "Thương tổn loét sâu và bội nhiểm", "Vùng trắng không điển hình", "Hình ảnh chùm nho", "C,D đúng"], correctAnswer: "Vùng trắng không điển hình", explanation: "Khi soi cổ tử cung, sau khi bôi acid acetic, các vùng có tế bào bất thường (tiền ung thư) sẽ bắt màu trắng (acetowhite), đây là một dấu hiệu quan trọng để hướng dẫn sinh thiết." },
+            { question: "Theo bảng phân loại lâm sàng của FIGO, ung thư cổ tử cung đã xâm lấn vào một hoặc hai bên dây chằng rộng, tử cung còn di động được xếp vào giai đoạn:", options: ["I A", "IIB", "IIA", "IVA", "IIIB"], correctAnswer: "IIA", explanation: "Giai đoạn IIA: Ung thư lan ra ngoài cổ tử cung đến 2/3 trên âm đạo nhưng CHƯA xâm lấn dây chằng rộng. Tử cung vẫn còn di động." },
+            { question: "Về mô học, người ta đánh giá là loạn sản nặng biểu mô cổ tử cung (CIN III) khi có tiêu chuẩn sau:", options: ["Sự bất thường của tế bào có kèm theo hiện tượng mất phân cực.", "Có sự hiện diện của các tế bào không biệt hoá", "Các tế bào bất thường chiếm trên 2/3 chiều dày lớp biểu mô.", "Lớp màng đáy đã bị phá vỡ.", "Các tế bào bất thường có kèm theo sự gia tăng phân bào."], correctAnswer: "Các tế bào bất thường chiếm trên 2/3 chiều dày lớp biểu mô.", explanation: "Phân độ CIN dựa trên chiều dày lớp biểu mô bị chiếm bởi các tế bào loạn sản. CIN I (<1/3), CIN II (1/3-2/3), và CIN III (>2/3)." },
+            { question: "Trong các tổn thương lành tính cổ tử cung, tổn thương dễ lầm với ung thư cổ tử cung là:", options: ["Lộ tuyến cổ tử cung", "Políp lỗ ngoài cổ tử cung", "Lao cổ tử cung", "Lạc nội mạc cổ tử cung", "Xăng giang mai cổ tử cung"], correctAnswer: "Políp lỗ ngoài cổ tử cung", explanation: "Polip cổ tử cung có thể có dạng sùi, dễ chảy máu khi chạm vào, có các đặc điểm đại thể tương tự như một khối u ung thư dạng sùi, cần phải sinh thiết để phân biệt." },
+            { question: "Đặc điểm nào sau đây không phải là đặc điểm chung của ung thư cổ tử cung:", options: ["Là loại ung thư thường gặp nhất ở Việt Nam", "Thường xuất hiện ở biểu mô trụ của cổ tử cung", "Trong giai sinh dục giai đoạn sớm thường không có triệu chứng lâm sàng rõ rệt", "Chủ yếu di căn theo đường bạch huyết", "Có thể phát hiện sớm nhờ một xét nghiệm đơn giản"], correctAnswer: "Là loại ung thư thường gặp nhất ở Việt Nam", explanation: "Mặc dù ung thư cổ tử cung rất phổ biến, nhưng theo thống kê gần đây, ung thư vú, phổi, gan mới là các loại ung thư thường gặp nhất ở Việt Nam. Tuy nhiên, nó vẫn là ung thư phụ khoa thường gặp hàng đầu." },
+            { question: "Yếu tố nào dưới đây không phải là yếu tố nguy hiểm gây ung thư cổ tử cung:", options: ["Dậy thì sớm", "Nhiễm Human papilloma (HPV) đường sinh dục", "Bắt đầu quan hệ tình dục ở tuổi còn rất trẻ", "Có nhiều bạn tình", "Thực phẩm thiếu sinh tố A, axit folic"], correctAnswer: "Thực phẩm thiếu sinh tố A, axit folic", explanation: "Thiếu vitamin A hay axit folic không phải là yếu tố nguy cơ chính. Các yếu tố nguy cơ hàng đầu đều liên quan đến nhiễm HPV và các hành vi tình dục." },
+            { question: "Loạn sản biểu mô cổ tử cung thường gặp ở lứa tuổi:", options: ["Dưới 20 tuổi", "Từ 20 – 40 tuổi", "Từ 40 – 50 tuổi", "Từ 50 – 60 tuổi", "Trên 60 tuổi"], correctAnswer: "Trên 60 tuổi", explanation: "Câu hỏi này có thể gây nhầm lẫn. Loạn sản (CIN) thường gặp ở phụ nữ trẻ (25-35 tuổi), trong khi ung thư xâm lấn có đỉnh cao ở tuổi 45-55. Tuy nhiên, nếu xét đến nguy cơ tồn tại và tiến triển, phụ nữ lớn tuổi không tầm soát vẫn có nguy cơ cao. Trong các lựa chọn, 'trên 60 tuổi' có thể là đáp án mong muốn nếu xét đến ung thư xâm lấn." },
+            { question: "Yếu tố nguy cơ gây loạn sản biểu mô và ung thư cổ tử cung là:", options: ["Chửa đẻ sớm và chửa đẻ nhiều lần", "Có sự liên quan chặt chẽ với những bệnh lây qua đường tình dục (STD)", "Lạc nội mạc tử cung", "Suy giảm miễn dịch", "Có sự liên quan với điều kiện địa lý, giống nòi , tình hình kinh tế xã hội thấp kém"], correctAnswer: "Có sự liên quan chặt chẽ với những bệnh lây qua đường tình dục (STD)", explanation: "Nguyên nhân chính của ung thư cổ tử cung là nhiễm HPV, một bệnh lây truyền qua đường tình dục (STD). Do đó, các yếu tố liên quan đến STD là nguy cơ trực tiếp nhất." },
+            { question: "Yếu tố nguy cơ gây loạn sản biểu mô và ung thư cổ tử cung là:", options: ["Bắt đầu quan hệ tình dục dưới 17 tuổi", "Phụ nữ có nhiều bạn tình hoặc người chồng có quan hệ tình dục với gái mại dâm", "Dùng thuốc tránh thai kéo dài loại Progesteron", "Viêm nhiễm sinh dục do Human papilloma (HPV)", "Viêm nhiễm sinh dục do Herpes simplex type II (HSV2)"], correctAnswer: "Dùng thuốc tránh thai kéo dài loại Progesteron", explanation: "Việc sử dụng thuốc tránh thai đường uống kéo dài (trên 5 năm) được xem là một yếu tố nguy cơ, có thể do ảnh hưởng của hormone lên các tế bào cổ tử cung đã nhiễm HPV." },
+            { question: "Dấu hiệu quyết định chẩn đoán ung thư cổ tử cung giai đoạn xâm lấn là:", options: ["Ra huyết bất thường", "Ra khí hư hôi", "Cổ tử cung sùi, cứng hoặc loét", "Pap 4 hoặc Pap 5", "Lớp màng đáy tế bào bị phá vỡ trên hình ảnh vi thể"], correctAnswer: "Lớp màng đáy tế bào bị phá vỡ trên hình ảnh vi thể", explanation: "Đây là định nghĩa mô học của ung thư xâm lấn. Khi tế bào ung thư phá vỡ màng đáy, chúng có thể xâm nhập vào mô đệm và di căn đến các cơ quan khác." },
+            { question: "Vị trí thường gặp hiện tượng loạn sản biểu mô cổ tử cung là ở:", options: ["Biểu mô trụ tuyến của tử cung", "Biểu mô lát tầng của cổ ngoài", "Vùng ranh giới giữa cổ trong và cổ ngoài", "Vùng tái tạo không bình thường của lộ tuyến", "Vùng có tổn thương nghịch sản"], correctAnswer: "Vùng ranh giới giữa cổ trong và cổ ngoài", explanation: "Vùng ranh giới này, hay còn gọi là vùng chuyển tiếp, là nơi các tế bào đang trong quá trình biến đổi, làm cho chúng dễ bị tấn công và biến đổi ác tính bởi HPV." },
+            { question: "Chọn đáp án đúng: Cột 1: Tất cả các giai đoạn của ung thư cổ tử cung đều được điều trị bằng phẫu thuật, vì Cột 2: nó loại bỏ được hoàn toàn tổ chức ung thư", options: ["Cột 1 đúng , Cột 2 đúng và Cột 2 giải thích được cho Cột 1", "Cột 1 đúng , Cột 2 đúng và Cột 2 không giải thích được cho Cột 1", "Cột 1 đúng , Cột 2 sai", "Cột 1 sai , Cột 2 đúng", "Cột 1 sai , Cột 2 sai"], correctAnswer: "Cột 1 đúng , Cột 2 đúng và Cột 2 giải thích được cho Cột 1", explanation: "Cột 1 sai. Không phải tất cả các giai đoạn đều được điều trị bằng phẫu thuật. Ở giai đoạn muộn (IIB trở đi), xạ trị hoặc hóa xạ trị đồng thời là phương pháp điều trị chính." },
+            { question: "Tất cả các câu sau về so sánh giữa ung thư cổ tử cung tế bào tuyến và ung thư cổ tử cung tế bào gai đều đúng, NGOẠI TRỪ :", options: ["Ung thư tế bào tuyến ít gặp hơn.", "Ung thư tế bào tuyến thường gặp ở người trẻ tuổi hơn.", "Ung thư tế bào tuyến cũng có dạng sùi, dạng loét như ung thư tế bào gai.", "Ung thư biểu mô trụ ít nhạy cảm với tia xạ."], correctAnswer: "Ung thư tế bào tuyến cũng có dạng sùi, dạng loét như ung thư tế bào gai.", explanation: "Ung thư tế bào tuyến (biểu mô trụ) thường phát triển bên trong kênh cổ tử cung nên ở giai đoạn sớm thường không biểu hiện ra ngoài dưới dạng sùi hay loét như ung thư tế bào gai." },
+            { question: "Ung thư cổ tử cung giai đoạn III có đặc điểm:", options: ["Ung thư đã xâm lấn tới đáy bàng quang.", "Ung thư đã xâm lấn đến 1/3 dưới âm đạo nhưng chưa lan tới vách chậu.", "Ung thư đã xâm lấn đến tử cung nhưng chưa tới vách chậu.", "Ung thư đã xâm lấn tử cung và lan ra đến vách chậu."], correctAnswer: "Ung thư đã xâm lấn tử cung và lan ra đến vách chậu.", explanation: "Giai đoạn III là khi ung thư đã lan đến 1/3 dưới âm đạo (IIIA) hoặc lan đến thành chậu và/hoặc gây thận ứ nước (IIIB)." },
+            { question: "Đặc điểm của ung thư cổ tử cung giai đoạn ΙΙ b là:", options: ["Chỉ khu trú ở cổ tử cung nhưng đã xâm lấn một ít mô đệm.", "Lan ra khỏi cổ tử cung, tới tử cung nhưng tử cung còn di động được.", "Lan ra khỏi cổ tử cung, tới thành chậu nhưng chưa lan đến 1/3 dưới âm đạo.", "Đã lan tới thành chậu và xâm nhiễm 1/3 trên âm đạo."], correctAnswer: "Lan ra khỏi cổ tử cung, tới tử cung nhưng tử cung còn di động được.", explanation: "Giai đoạn IIb là ung thư đã xâm lấn vào mô cạnh cổ tử cung (dây chằng rộng) nhưng chưa lan tới thành chậu." },
+            { question: "Khoét chóp cổ tử cung để điều trị ung thư cổ tử cung cho trường hợp:", options: ["Ung thư cổ tử cung ở người đang mang thai.", "Ung thư cổ tử cung tại chỗ ở phụ nữ còn trẻ.", "Ung thư cổ tử cung trên cổ tử cung còn sót lại sau khi đã mổ cắt tử cung bán phần.", "Khi trên vi thể tổn thương ung thư chỉ xâm lấn qua màng đáy < 5mm."], correctAnswer: "Ung thư cổ tử cung tại chỗ ở phụ nữ còn trẻ.", explanation: "Khoét chóp là phương pháp điều trị bảo tồn tử cung, phù hợp cho ung thư tại chỗ (giai đoạn 0) ở phụ nữ trẻ còn nguyện vọng sinh con." },
+            { question: "Về tiên lượng ung thư cổ tử cung là đúng:", options: ["Nếu phát hiện và điều trị ở giai đoạn 0 tỷ lệ sống 5 năm là 100%.", "Tỷ lệ sống 5 năm của ung thư giai đoạn 1 là 40- 60%.", "Tỷ lệ sống 5 năm của ung thư giai đoạn 2 là 30%.", "Tỷ lệ sống 5 năm của ung thư giai đoạn III là 20 %."], correctAnswer: "Nếu phát hiện và điều trị ở giai đoạn 0 tỷ lệ sống 5 năm là 100%.", explanation: "Ung thư tại chỗ (giai đoạn 0) có thể được chữa khỏi hoàn toàn nếu được phát hiện và điều trị kịp thời, với tỷ lệ sống sau 5 năm gần như 100%." },
+            { question: "Thực hiện định kỳ phết tế bào âm đạo ở phụ nữ từ 30 – 40 tuổi theo lịch:", options: ["Mỗi tháng.", "Mỗi 6 tháng.", "Mỗi 12 tháng đến 18 tháng.", "Mỗi 5 năm."], correctAnswer: "Mỗi 6 tháng.", explanation: "Khuyến cáo có thể thay đổi, nhưng lịch tầm soát phổ biến là 1-3 năm/lần tùy thuộc vào kết quả lần trước và có kết hợp xét nghiệm HPV hay không. 'Mỗi 6 tháng' là quá thường xuyên cho tầm soát thường quy." },
+            { question: "Xét nghiệm có giá trị quyết định chẩn đoán ung thư cổ tử cung thể điển hình là:", options: ["Soi cổ tử cung.", "Làm tế bào âm đạo.", "Sinh thiết cổ tử cung.", "Đặt mỏ vịt quan sát cổ tử cung."], correctAnswer: "Sinh thiết cổ tử cung.", explanation: "Sinh thiết và xét nghiệm mô bệnh học là tiêu chuẩn vàng để xác định chẩn đoán ung thư, cung cấp thông tin về loại tế bào và mức độ xâm lấn." },
+            { question: "Chẩn đoán ung thư xâm nhiễm cổ tử cung thể điển hình dựa vào các triệu chứng sau, NGOẠI TRỪ :", options: ["Ra huyết bất thường.", "Ra khí hư nhiều, hôi, lẫn máu mủ.", "Đau hạ vị.", "Trên bệnh nhân mãn kinh."], correctAnswer: "Trên bệnh nhân mãn kinh.", explanation: "Mãn kinh không phải là một triệu chứng mà là một giai đoạn sinh lý. Ung thư cổ tử cung có thể xảy ra ở bất kỳ độ tuổi nào sau khi bắt đầu hoạt động tình dục, không chỉ ở phụ nữ mãn kinh." },
+            { question: "Điều trị ung thư cổ tử cung bằng cách khoét chóp cổ tử cung có chỉ định trong trường hợp nào sau đây:", options: ["Ung thư cổ tử cung ở người đang mang thai.", "Ung thư cổ tử cung giai đoạn 0 ở phụ nữ còn trẻ.", "Khi trên vi thể tổn thương ung thư chỉ xâm lấn qua màng đáy < 10mm.", "Ung thư tế bào tuyến cổ tử cung."], correctAnswer: "Ung thư cổ tử cung giai đoạn 0 ở phụ nữ còn trẻ.", explanation: "Lặp lại câu hỏi trước, khoét chóp là lựa chọn điều trị bảo tồn cho ung thư tại chỗ (giai đoạn 0) ở phụ nữ trẻ muốn giữ lại tử cung." },
+            { question: "Bệnh phẩm sinh thiết đạt yêu cầu cần được lấy từ vùng chuyển tiếp giữa hai loại biểu mô và vùng nghi ngờ.", options: ["Đúng", "Sai"], correctAnswer: "Đúng", explanation: "Lấy mẫu sinh thiết ở vùng chuyển tiếp và vùng nghi ngờ trên soi cổ tử cung đảm bảo khả năng phát hiện tổn thương cao nhất, vì đây là nơi ung thư thường khởi phát." },
+            { question: "Để phân biệt thương tổn lạc nội mạc tử cung với ung thư cổ tử cung cần phải xét nghiệm mô học.", options: ["Đúng", "Sai"], correctAnswer: "Đúng", explanation: "Cả hai đều có thể gây ra các tổn thương có hình dạng bất thường và chảy máu. Do đó, chỉ có xét nghiệm mô học (sinh thiết) mới có thể phân biệt chính xác bản chất của tế bào." },
+            { question: "Hướng xử trí loạn sản biểu mô cổ tử cung là: Đốt điện cổ tử cung đối với loạn sản nhẹ (CIN I) nếu nó không tự biến mất sau 6 tháng", options: ["Đúng", "Sai"], correctAnswer: "Đúng", explanation: "Đối với CIN I, có tỷ lệ tự khỏi cao nên thường được theo dõi. Nếu tổn thương tồn tại dai dẳng, các phương pháp điều trị tại chỗ như đốt điện có thể được xem xét." },
+            { question: "Hướng xử trí loạn sản biểu mô cổ tử cung là: Đốt hoặc khoét chóp cổ tử cung đối với loạn sản trung bình (CIN II)", options: ["Đúng", "Sai"], correctAnswer: "Đúng", explanation: "CIN II có nguy cơ tiến triển thành ung thư cao hơn CIN I, do đó cần được điều trị bằng các phương pháp cắt bỏ hoặc phá hủy tổn thương như khoét chóp hoặc đốt laser." },
+            { question: "Hướng xử trí loạn sản biểu mô cổ tử cung là: Loạn sản nặng cổ ngoài (CIN III) phải được cắt tử cung toàn phần dù bệnh nhân còn trẻ tuổi", options: ["Đúng", "Sai"], correctAnswer: "Sai", explanation: "Đối với CIN III ở phụ nữ trẻ còn mong muốn có con, phương pháp điều trị ưu tiên là khoét chóp cổ tử cung để bảo tồn khả năng sinh sản. Cắt tử cung chỉ được xem xét khi có chỉ định đặc biệt hoặc bệnh nhân đã đủ con." },
+            { question: "Hướng xử trí loạn sản biểu mô cổ tử cung là: Sau điều trị bằng đốt hoặc khoét chóp cổ tử cung phải tiếp tục theo dõi phiến đồ tế bào âm đạo - cổ tử cung", options: ["Đúng", "Sai"], correctAnswer: "Đúng", explanation: "Bệnh nhân sau điều trị CIN vẫn có nguy cơ tái phát, do đó việc theo dõi định kỳ bằng Pap smear và/hoặc xét nghiệm HPV là bắt buộc." },
+            { question: "Hướng xử trí loạn sản biểu mô cổ tử cung là: Sau điều trị có thể tránh thai bằng thuốc viên loại phối hợp", options: ["Đúng", "Sai"], correctAnswer: "Sai", explanation: "Sử dụng thuốc tránh thai phối hợp kéo dài được xem là một yếu tố nguy cơ. Bệnh nhân sau điều trị CIN nên thảo luận với bác sĩ về các phương pháp tránh thai an toàn hơn, ví dụ như bao cao su." },
+            { question: "Theo bảng phân loại lâm sàng của FIGO về ung thư cổ tử cung giai đoạn III là: Ung thư đã lan sang đáy bàng quang", options: ["Đúng", "Sai"], correctAnswer: "Sai", explanation: "Ung thư lan đến niêm mạc bàng quang hoặc trực tràng được xếp vào giai đoạn IVA, không phải giai đoạn III." },
+            { question: "Theo bảng phân loại lâm sàng của FIGO về ung thư cổ tử cung giai đoạn III là: Ung thư đã lan đến 1/3 dưới thành âm đạo, nhưng chưa đến thành chậu hông", options: ["Đúng", "Sai"], correctAnswer: "Đúng", explanation: "Đây là định nghĩa của giai đoạn IIIA." },
+            { question: "Theo bảng phân loại lâm sàng của FIGO về ung thư cổ tử cung giai đoạn III là: Ung thư đã lan ra dây chằng rộng nhưng chưa tới thành chậu hông", options: ["Đúng", "Sai"], correctAnswer: "Đúng", explanation: "Đây là định nghĩa của giai đoạn IIIB." },
+            { question: "Theo bảng phân loại lâm sàng của FIGO về ung thư cổ tử cung giai đoạn III là: Ung thư đã lan ra dây chằng rộng và tới thành chậu hông", options: ["Đúng", "Sai"], correctAnswer: "Đúng", explanation: "Khi ung thư lan tới thành chậu, nó được xếp vào giai đoạn IIIB." },
+            { question: "Theo bảng phân loại lâm sàng của FIGO về ung thư cổ tử cung giai đoạn III là: Đã có di căn hạch ở xa", options: ["Đúng", "Sai"], correctAnswer: "Sai", explanation: "Di căn xa (ví dụ: phổi, gan, xương) được xếp vào giai đoạn IVB." },
+            { question: "Gọi ung thư biểu mô cổ tử cung (Cancer in situ hay giai đoạn O) về hình ảnh mô học trên tiêu bản sinh thiết cổ tử cung ta thấy: Quá sản biểu mô lát tầng", options: ["Đúng", "Sai"], correctAnswer: "Sai", explanation: "Ung thư tại chỗ là loạn sản nặng, không phải chỉ là quá sản (tăng số lượng tế bào bình thường)." },
+            { question: "Gọi ung thư biểu mô cổ tử cung (Cancer in situ hay giai đoạn O) về hình ảnh mô học trên tiêu bản sinh thiết cổ tử cung ta thấy: Quá sản nặng biểu mô trụ tuyến", options: ["Đúng", "Sai"], correctAnswer: "Sai", explanation: "Ung thư tại chỗ thường liên quan đến biểu mô lát, không phải biểu mô trụ tuyến. Khi ở biểu mô tuyến, nó được gọi là AIS (Adenocarcinoma in situ)." },
+            { question: "Gọi ung thư biểu mô cổ tử cung (Cancer in situ hay giai đoạn O) về hình ảnh mô học trên tiêu bản sinh thiết cổ tử cung ta thấy: Loạn sản nặng biểu mô trụ tuyến", options: ["Đúng", "Sai"], correctAnswer: "Đúng", explanation: "Ung thư biểu mô tuyến tại chỗ (AIS) là một dạng của giai đoạn 0." },
+            { question: "Gọi ung thư biểu mô cổ tử cung (Cancer in situ hay giai đoạn O) về hình ảnh mô học trên tiêu bản sinh thiết cổ tử cung ta thấy: Loạn sản nặng biểu mô lát tầng", options: ["Đúng", "Sai"], correctAnswer: "Đúng", explanation: "Đây là hình ảnh điển hình của CIN III hay ung thư biểu mô vảy tại chỗ." },
+            { question: "Gọi ung thư biểu mô cổ tử cung (Cancer in situ hay giai đoạn O) về hình ảnh mô học trên tiêu bản sinh thiết cổ tử cung ta thấy: Lớp màng đáy tế bào chưa bị phá vỡ", options: ["Đúng", "Sai"], correctAnswer: "Đúng", explanation: "Đây là đặc điểm định nghĩa của ung thư tại chỗ (in situ) - các tế bào ác tính vẫn còn được chứa đựng trong lớp biểu mô và chưa xâm lấn qua màng đáy." },
+            { question: "Hướng điều trị ung thư cổ tử cung giai đoạn IIB là: Cắt cổ tử cung hoàn toàn và hai phần phụ", options: ["Đúng", "Sai"], correctAnswer: "Sai", explanation: "Phẫu thuật không phải là lựa chọn hàng đầu cho giai đoạn IIB vì ung thư đã lan vào dây chằng rộng, khó có thể lấy hết khối u một cách an toàn. Hóa xạ trị đồng thời là điều trị chuẩn." },
+            { question: "Hướng điều trị ung thư cổ tử cung giai đoạn IIB là: Phẫu thuật Wertheim – Meigs + tia xạ sau phẫu thuật", options: ["Đúng", "Sai"], correctAnswer: "Đúng", explanation: "Trong một số trường hợp chọn lọc, phẫu thuật có thể được thực hiện trước, sau đó là xạ trị bổ trợ. Tuy nhiên, hóa xạ trị đồng thời vẫn là phương pháp phổ biến hơn." },
+            { question: "Hướng điều trị ung thư cổ tử cung giai đoạn IIB là: Tia xạ + Phẫu thuật Wertheim – Meigs + tia xạ sau phẫu thuật", options: ["Đúng", "Sai"], correctAnswer: "Đúng", explanation: "Đây là một phác đồ điều trị đa mô thức, kết hợp cả ba phương pháp để tăng hiệu quả kiểm soát bệnh tại chỗ và tại vùng." },
+            { question: "Hướng điều trị ung thư cổ tử cung giai đoạn IIB là: Hoá chất đơn thuần", options: ["Đúng", "Sai"], correctAnswer: "Sai", explanation: "Hóa chất đơn thuần không đủ để điều trị triệt căn ở giai đoạn này. Nó thường được sử dụng kết hợp với xạ trị (hóa xạ trị đồng thời)." },
+            { question: "Hướng điều trị ung thư cổ tử cung giai đoạn IIB là: Tia xạ đơn thuần", options: ["Đúng", "Sai"], correctAnswer: "Sai", explanation: "Hiện nay, hóa xạ trị đồng thời (kết hợp hóa chất và tia xạ) cho kết quả tốt hơn so với tia xạ đơn thuần ở giai đoạn IIB." },
+            { question: "Tỷ lệ sống 5 năm của ung thư cổ tử cung là: 100 % nếu điều trị ở giai đoạn O", options: ["Đúng", "Sai"], correctAnswer: "Sai", explanation: "Tỷ lệ sống sau 5 năm ở giai đoạn 0 là gần 100%, nhưng không phải tuyệt đối 100%." },
+            { question: "Tỷ lệ sống 5 năm của ung thư cổ tử cung là: 90 % nếu điều trị ở giai đoạn I", options: ["Đúng", "Sai"], correctAnswer: "Đúng", explanation: "Tỷ lệ sống sau 5 năm cho giai đoạn I nói chung là rất cao, khoảng 80-95%." },
+            { question: "Tỷ lệ sống 5 năm của ung thư cổ tử cung là: 40 – 60 % nếu điều trị ở giai đoạn II", options: ["Đúng", "Sai"], correctAnswer: "Sai", explanation: "Tỷ lệ sống sau 5 năm cho giai đoạn II thường cao hơn, khoảng 60-80%." },
+            { question: "Tỷ lệ sống 5 năm của ung thư cổ tử cung là: 15 % nếu điều trị ở giai đoạn III", options: ["Đúng", "Sai"], correctAnswer: "Sai", explanation: "Tỷ lệ sống sau 5 năm cho giai đoạn III khoảng 30-50%." },
+            { question: "Tỷ lệ sống 5 năm của ung thư cổ tử cung là: Dưới 10 % nếu điều trị ở giai đoạn IV", options: ["Đúng", "Sai"], correctAnswer: "Đúng", explanation: "Giai đoạn IV là giai đoạn di căn xa, tiên lượng rất xấu, tỷ lệ sống sau 5 năm thường dưới 15-20%." },
+            { question: "Điều trị ung thư cổ tử cung bằng cách khoét chóp cổ tử cung được chỉ định trong trường hợp sau: Ung thư cổ tử cung ở người đang mang thai", options: ["Đúng", "Sai"], correctAnswer: "Sai", explanation: "Điều trị ung thư cổ tử cung khi mang thai rất phức tạp và phụ thuộc vào giai đoạn bệnh và tuổi thai, khoét chóp không phải là lựa chọn tiêu chuẩn." },
+            { question: "Điều trị ung thư cổ tử cung bằng cách khoét chóp cổ tử cung được chỉ định trong trường hợp sau: Ung thư cổ tử cung tại chỗ (Cancer insitu) ở người còn trẻ", options: ["Đúng", "Sai"], correctAnswer: "Đúng", explanation: "Đây là chỉ định chính của khoét chóp: điều trị tổn thương tiền ung thư/ung thư tại chỗ và bảo tồn khả năng sinh sản." },
+            { question: "Điều trị ung thư cổ tử cung bằng cách khoét chóp cổ tử cung được chỉ định trong trường hợp sau: Ung thư cổ tử cung trên cổ tử cung còn sót lại sau khi đã mổ cắt tử cung bán phần", options: ["Đúng", "Sai"], correctAnswer: "Sai", explanation: "Trường hợp này thường cần cắt bỏ cổ tử cung còn lại hoặc xạ trị, không phải khoét chóp." },
+            { question: "Điều trị ung thư cổ tử cung bằng cách khoét chóp cổ tử cung được chỉ định trong trường hợp sau: Tổn thương ung thư xâm lấn qua màng đáy < 5 mm", options: ["Đúng", "Sai"], correctAnswer: "Đúng", explanation: "Đây là giai đoạn IA1 (vi xâm lấn). Khoét chóp có thể là một lựa chọn điều trị cho những bệnh nhân được chọn lọc kỹ, còn mong muốn sinh con." },
+            { question: "Điều trị ung thư cổ tử cung bằng cách khoét chóp cổ tử cung được chỉ định trong trường hợp sau: Ung thư tế bào tuyến cổ tử cung", options: ["Đúng", "Sai"], correctAnswer: "Sai", explanation: "Ung thư tế bào tuyến thường có xu hướng bỏ sót tổn thương ở sâu trong kênh cổ tử cung, nên khoét chóp ít được ưu tiên hơn so với ung thư tế bào gai." },
+            { question: "Hướng điều trị ung thư cổ tử cung giai đoạn III , IV là: Tia xạ đơn thuần", options: ["Đúng", "Sai"], correctAnswer: "Sai", explanation: "Ở giai đoạn này, điều trị thường là đa mô thức, kết hợp hóa xạ trị đồng thời cho giai đoạn III và hóa chất toàn thân cho giai đoạn IV." },
+            { question: "Hướng điều trị ung thư cổ tử cung giai đoạn III , IV là: Tia xạ + phẫu thuật Wertheim – Meigs", options: ["Đúng", "Sai"], correctAnswer: "Đúng", explanation: "Đây không phải là phác đồ chuẩn. Phẫu thuật thường không được chỉ định ở giai đoạn III và IV." },
+            { question: "Hướng điều trị ung thư cổ tử cung giai đoạn III , IV là: Phẫu thuật Wertheim – Meigs + tia sau phẫu thuật", options: ["Đúng", "Sai"], correctAnswer: "Đúng", explanation: "Tương tự như trên, phẫu thuật không phải là lựa chọn chính cho giai đoạn muộn." },
+            { question: "Hướng điều trị ung thư cổ tử cung giai đoạn III , IV là: Hoá chất đơn thuần", options: ["Đúng", "Sai"], correctAnswer: "Sai", explanation: "Hóa chất có thể là điều trị chính cho giai đoạn IVB (di căn xa) nhưng ở giai đoạn III, hóa xạ trị đồng thời là tiêu chuẩn." },
+            { question: "Hướng điều trị ung thư cổ tử cung giai đoạn III , IV là: Đặt Radium tử cung - âm đạo", options: ["Đúng", "Sai"], correctAnswer: "Đúng", explanation: "Đặt radium (xạ trị trong) là một phần quan trọng của phác đồ xạ trị ung thư cổ tử cung, thường được thực hiện sau xạ trị ngoài." },
+            { question: "Vai trò chủ yếu của CT scan hoặc MRI trong chẩn đoán ung thư cổ tử cung là:", options: ["Xác định chính xác mức độ ăn lan của ung thư cổ tử cung.", "Đánh giá thận có trướng nước do niệu quản bị chèn ép không?", "Đánh giá có di căn hạch vùng chậu không?", "Xác định bàng quang có bị xâm lấn chưa.", "Giúp chẩn đoán phân biệt với các u đặc khác ở cổ tử cung."], correctAnswer: "Đánh giá có di căn hạch vùng chậu không?", explanation: "CT scan và MRI rất hữu ích trong việc đánh giá sự lan rộng của khối u ra các cơ quan lân cận và đặc biệt là phát hiện di căn đến các hạch bạch huyết, giúp phân giai đoạn chính xác hơn." },
+            { question: "Điều trị phẫu thuật hợp lý cho một trường hợp ung thư cổ tử cung giai đoạn Ib ở phụ nữ còn trẻ bao gồm các phần sau, NGOẠI TRỪ :", options: ["Cắt rộng tử cung toàn phần.", "Cắt phần phụ 2 bên.", "Cắt một phần âm đạo.", "Cắt bỏ dây chằng tử cung cùng và dây treo bàng quang.", "Nạo hạch chậu 2 bên."], correctAnswer: "Cắt phần phụ 2 bên.", explanation: "Ở phụ nữ trẻ, nếu buồng trứng trông bình thường, có thể bảo tồn buồng trứng để duy trì chức năng nội tiết, tránh mãn kinh sớm. Ung thư cổ tử cung hiếm khi di căn đến buồng trứng." },
+            { question: "Cách điều trị hợp lý nhất cho một trường hợp ung thư cổ tử cung tại chỗ và thai (bệnh nhân chưa đủ con) là:", options: ["Chờ thai đủ tháng, cho sanh tự nhiên, phẫu thuật 6 - 8 tuần sau sanh.", "Chờ thai đủ tháng, mổ dọc thân tử cung lấy thai, sau đó xạ trị.", "Chờ thai đủ sống (32 - 34 tuần) mổ dọc thân tử cung lấy thai rồi cắt tử cung toàn phần.", "Nếu thai < 10 tuần: tiến hành xạ trị ngay khi có chẩn đoán.", "Nếu thai < 20 tuần: mổ cắt tử cung nguyên khối."], correctAnswer: "Chờ thai đủ tháng, cho sanh tự nhiên, phẫu thuật 6 - 8 tuần sau sanh.", explanation: "Ung thư tại chỗ (CIN III) tiến triển rất chậm. Do đó, có thể an toàn theo dõi thai kỳ cho đến khi thai đủ tháng, sau đó mới tiến hành điều trị dứt điểm (thường là khoét chóp)." },
+            { question: "Dấu chỉ nào sau đây cho phép chẩn đoán nhiễm HPV:", options: ["Có 'clue cell' trong phết tế bào âm đạo.", "Có tế bào nhân to với vòng sáng quanh nhân trên phết tế bào cổ tử cung.", "Hiện diện tổn thương chấm đáy qua soi cổ tử cung.", "Tổn thương dạng mụn cóc trên cổ tử cung khi khám mỏ vịt.", "Vùng không bắt màu nâu sậm trên cổ tử cung khi làm test Lugol."], correctAnswer: "Có tế bào nhân to với vòng sáng quanh nhân trên phết tế bào cổ tử cung.", explanation: "Tế bào có vòng sáng quanh nhân (koilocyte) là dấu hiệu tế bào học đặc trưng của nhiễm HPV. 'Clue cell' là dấu hiệu của viêm âm đạo do vi khuẩn." },
+            { question: "Đánh giá độ nặng nhẹ của tân sinh trong biểu mô dựa vào:", options: ["Có hay không có triệu chứng lâm sàng đi kèm.", "Tỷ lệ nhân/tế bào chất nhiều hay ít.", "Độ biệt hóa của các tế bào bất thường trong biểu mô cổ tử cung.", "Bề dầy lớp biểu mô có thay đổi tế bào bất thường.", "Độ sâu của lớp mô đệm bên dưới biểu mô bị xâm lấn."], correctAnswer: "Bề dầy lớp biểu mô có thay đổi tế bào bất thường.", explanation: "Độ nặng của CIN (I, II, III) được phân loại dựa trên chiều dày của lớp biểu mô bị chiếm bởi các tế bào loạn sản, từ 1/3 dưới lên đến toàn bộ chiều dày." },
+            { question: "Bất lợi lớn nhất của phương pháp cắt lạnh (cryosurgery) trong điều trị tân sinh trong biểu mô cổ tử cung là:", options: ["Mắc tiền.", "Chảy máu nhiều.", "Xuất tiết nhiều và kéo dài sau thủ thuật.", "Vùng chuyển tiếp có khuynh hướng chui vào trong kênh sau điều trị.", "Chỉ có thể áp dụng được đối với bệnh nhân đã đủ số con."], correctAnswer: "Vùng chuyển tiếp có khuynh hướng chui vào trong kênh sau điều trị.", explanation: "Sau khi điều trị bằng áp lạnh, vùng chuyển tiếp có thể bị kéo vào sâu trong kênh cổ tử cung, gây khó khăn cho việc theo dõi bằng soi cổ tử cung sau này." },
+            { question: "Nếu kết quả Pap smear là AGUS thì nên làm gì tiếp theo:", options: ["Làm lại Pap với mẫu cổ trong lấy bằng chổi (cytobrush).", "Điều trị viêm, 3 tháng sau thử Pap lại.", "Soi cổ tử cung và sinh thiết dưới soi.", "Nạo kênh tử cung.", "Cắt tử cung toàn phần đơn giản."], correctAnswer: "Nạo kênh tử cung.", explanation: "AGUS (Atypical Glandular Cells of Undetermined Significance) có nghĩa là tế bào tuyến không điển hình. Do các tế bào này thường xuất phát từ kênh cổ tử cung hoặc nội mạc tử cung, việc nạo kênh cổ tử cung và/hoặc sinh thiết nội mạc tử cung là cần thiết để chẩn đoán." },
+            { question: "Tất cả những câu sau đây về ung thư cổ TC đều đúng, NGOẠI TRỪ:", options: ["Là loại ung thư sinh dục thường gặp nhất ở Việt nam", "Thường xuất phát từ biểu mô tuyến / trụ của cổ TC", "Trong giai đoạn đầu thường không có triệu chứng lâm sàng rõ rệt", "Có thể được truy tầm phát hiện sơm nhờ xét nghiệm Pap’mear"], correctAnswer: "Thường xuất phát từ biểu mô tuyến / trụ của cổ TC", explanation: "Đa số (khoảng 95%) ung thư cổ tử cung xuất phát từ biểu mô vảy (lát). Ung thư biểu mô tuyến (trụ) chỉ chiếm một tỷ lệ nhỏ." },
+            { question: "So sánh giữa ung thư cổ TC tế bào tuyến và ung thư cổ TC tế bào gai, tất cả các câu sau đây đều đúng, NGOẠI TRỪ:", options: ["Ung thư tế bào tuyến ít nhậy cảm với tia xạ và ít gặp hơn tế bào gai", "Ung thư tế bào tuyến cũng có dạng sùi, dạng loét như ung thư tế bào gai", "Ung thư tế bào tuyến thường xuất phát từ lỗ CTC, còn ung thư tế bào gai thường xuất phát từ gianh giới giữa lỗ trong và lỗ ngoài", "Ung thư tế bào tuyến có tiên lượng tốt hơn"], correctAnswer: "Ung thư tế bào tuyến có tiên lượng tốt hơn", explanation: "Ngược lại, ung thư tế bào tuyến thường có tiên lượng xấu hơn vì nó khó phát hiện sớm hơn và ít nhạy cảm với xạ trị hơn so với ung thư tế bào gai." },
+            { question: "Cách điều trị phẫu thuật ung thư cổ TC giai đoạn I:", options: ["Khoét chóp cổ TC", "Cắt TC hoàn toàn để lại 1 phần phụ", "Cắt TC hoàn toàn và 2 phần phụ", "Cắt TC hoàn toàn và 2 phần phụ, cắt 1/3 trên âm đạo, vét hạch vùng chậu"], correctAnswer: "Cắt TC hoàn toàn và 2 phần phụ, cắt 1/3 trên âm đạo, vét hạch vùng chậu", explanation: "Đây là mô tả của phẫu thuật Wertheim-Meigs (cắt tử cung triệt căn), là phương pháp điều trị phẫu thuật tiêu chuẩn cho ung thư cổ tử cung giai đoạn I." },
+            { question: "Khi đã xác định mức độ tổn thương CIN I ở cổ tử cung, được phép:", options: ["Đặt thuốc chống viêm", "Đốt laser hoặc đốt lạnh", "Theo dõi và quản lý bằng cách làm tế bào học cổ tử cung", "Cả A, B, C đều đúng"], correctAnswer: "Cả A, B, C đều đúng", explanation: "Đối với CIN I, các lựa chọn bao gồm theo dõi (vì có khả năng tự khỏi cao), điều trị các tình trạng viêm kèm theo, hoặc can thiệp bằng các phương pháp phá hủy tại chỗ nếu tổn thương tồn tại dai dẳng." },
+            { question: "Khi đã xác định mức độ tổn thương CIN II ở cổ tử cung, chọn một cách xử trí đúng:", options: ["Đốt lạnh", "Đốt laser", "Khoét chóp cổ tử cung hoặc cắt bằng loop điện", "Mổ cắt tử cung bán phần"], correctAnswer: "Khoét chóp cổ tử cung hoặc cắt bằng loop điện", explanation: "Đối với CIN II, cần phải điều trị loại bỏ tổn thương. Khoét chóp hoặc LEEP (Loop Electrosurgical Excision Procedure) là các phương pháp ưu tiên vì chúng vừa loại bỏ tổn thương, vừa cung cấp mẫu mô để xét nghiệm giải phẫu bệnh." },
+            { question: "Chọn cách xử trí đúng với mức độ tổn thương CIN III cổ tử cung:", options: ["Đốt laser với công suất > 30w", "Khoét chóp cổ tử cung hoặc cắt cụt cổ tử cung", "Cắt tử cung bán phần", "Cắt tử cung hoàn toàn"], correctAnswer: "Khoét chóp cổ tử cung hoặc cắt cụt cổ tử cung", explanation: "CIN III là tổn thương tiền ung thư mức độ cao, cần được loại bỏ hoàn toàn. Khoét chóp hoặc cắt cụt cổ tử cung là các phương pháp phù hợp, tùy thuộc vào tình trạng cụ thể của bệnh nhân và mong muốn sinh sản." },
+            { question: "Với tổn thương CIN II ở cổ tử cung, hoàn toàn tránh được biến chứng ung thư cổ tử cung nếu:", options: ["Vệ sinh và đặt thuốc chống viêm âm đạo thường xuyên", "Sử dụng kháng sinh Azictromycin từng đợt", "Triệt sản và thôi đẻ", "Cả A, B, C đều sai"], correctAnswer: "Cả A, B, C đều sai", explanation: "Cách duy nhất để ngăn ngừa tiến triển thành ung thư là phải điều trị loại bỏ tổn thương CIN II và tiếp tục theo dõi định kỳ sau đó. Các biện pháp trên không có tác dụng điều trị CIN." },
+            { question: "Trong bệnh lý ung thư cổ tử cung, triệu chứng ra máu sớm thường dưới dạng:", options: ["Rong kinh", "Rong huyết", "Rối loạn kinh nguyệt", "Ra máu sau giao hợp"], correctAnswer: "Ra máu sau giao hợp", explanation: "Bề mặt khối u ung thư thường rất mỏng manh và giàu mạch máu, do đó dễ bị tổn thương và chảy máu khi có tác động cơ học như quan hệ tình dục." },
+            { question: "Để chủ động phòng tránh ung thư cổ tử cung, cần khuyến khích cộng đồng:", options: ["Soi cổ tử cung và làm Pap’mear", "Tiêm vaccin phòng chống HPV", "Soi cổ tử cung và làm test HPV", "Khám phụ khoa thường quy"], correctAnswer: "Tiêm vaccin phòng chống HPV", explanation: "Tiêm vắc-xin phòng HPV là biện pháp phòng ngừa chủ động và hiệu quả nhất (phòng ngừa tiên phát), giúp cơ thể tạo miễn dịch chống lại các chủng HPV nguy cơ cao gây ung thư." },
+            { question: "Chọn đáp án đúng: Cột 1: Ra khí hư hôi khẳn trong ung thư cổ tử cung giai đoạn muộn, vì Cột 2: Bội nhiễm và hoại tử tổ chức ung thư", options: ["Cột 1 đúng, Cột 2 đúng và Cột 2 giải thích được cho Cột 1", "Cột 1 đúng, Cột 2 đúng và Cột 2 không giải thích được cho Cột 1", "Cột 1 đúng, Cột 2 sai", "Cột 1 sai, Cột 2 đúng", "Cột 1 sai, Cột 2 sai"], correctAnswer: "Cột 1 đúng, Cột 2 đúng và Cột 2 giải thích được cho Cột 1", explanation: "Khi khối u phát triển lớn, phần trung tâm có thể bị thiếu máu nuôi và hoại tử. Tổ chức hoại tử này là môi trường lý tưởng cho vi khuẩn kỵ khí phát triển, gây ra mùi hôi thối đặc trưng." },
+            { question: "Chọn đáp án đúng: Cột 1: Ung thư cổ tử cung giai đoạn muộn bệnh nhân thường đau, vì Cột 2: Tổ chức ung thư lan tràn gây chèn ép viêm dính và di căn xa", options: ["Cột 1 đúng, Cột 2 đúng và Cột 2 giải thích được cho Cột 1", "Cột 1 đúng, Cột 2 đúng và Cột 2 không giải thích được cho Cột 1", "Cột 1 đúng, Cột 2 sai", "Cột 1 sai, Cột 2 đúng", "Cột 1 sai, Cột 2 sai"], correctAnswer: "Cột 1 đúng, Cột 2 đúng và Cột 2 giải thích được cho Cột 1", explanation: "Đau ở giai đoạn muộn là do khối u xâm lấn vào các cấu trúc xung quanh như dây chằng, thành chậu, chèn ép các dây thần kinh, hoặc do di căn đến xương." },
+            { question: "Ung thư cổ tử cung tế bào trụ tuyến có đặc điểm sau, NGOẠI TRỪ:", options: ["Tỷ lệ gặp ít hơn ung thư biểu mô lát tầng", "Thường gặp ở người trẻ tuổi", "Thường xuất phát từ lỗ trong cổ tử cung", "Có tiên lượng xấu hơn ung thư biểu mô lát tầng", "Cũng có dạng sùi, dạng loét như ung thu biểu mô lát tầng"], correctAnswer: "Cũng có dạng sùi, dạng loét như ung thu biểu mô lát tầng", explanation: "Do thường phát sinh từ bên trong kênh cổ tử cung, ung thư biểu mô tuyến ở giai đoạn sớm thường không thể nhìn thấy tổn thương dạng sùi hay loét ở bên ngoài." },
+            { question: "Chọn đáp án đúng: Cột 1: Ra huyết là triệu chứng trung thành nhất trong ung thư cổ tử cung giai đoạn muộn, vì Cột 2: Tăng sinh nhiều mạch máu ở lớp biểu mô của cổ tử cung", options: ["Cột 1 đúng, Cột 2 đúng và Cột 2 giải thích được cho Cột 1", "Cột 1 đúng, Cột 2 đúng và Cột 2 không giải thích được cho Cột 1", "Cột 1 đúng, Cột 2 sai", "Cột 1 sai, Cột 2 đúng", "Cột 1 sai, Cột 2 sai"], correctAnswer: "Cột 1 đúng, Cột 2 đúng và Cột 2 không giải thích được cho Cột 1", explanation: "Sự ra huyết bất thường là triệu chứng rất phổ biến. Nguyên nhân là do khối u có rất nhiều mạch máu tân tạo, các mạch máu này có thành mỏng, dễ vỡ gây chảy máu." },
+            { question: "Xét nghiệm dùng để chẩn đoán ung thư cổ tử cung xâm lấn là, NGOẠI TRỪ:", options: ["Phiến đồ tế bào âm đạo - cổ tử cung", "Soi cổ tử cung", "Khoét chóp cổ tử cung", "Chụp cổ tử cung có chuẩn bị", "Sinh thiết cổ tử cung"], correctAnswer: "Chụp cổ tử cung có chuẩn bị", explanation: "Chụp cổ tử cung (Hysterosalpingography - HSG) là phương pháp dùng để đánh giá buồng tử cung và vòi trứng, không dùng để chẩn đoán ung thư cổ tử cung." },
+            { question: "Chọn đáp án đúng: Cột 1: Ung thư cổ tử cung lan tràn và di cư nhanh, vì Cột 2: nó thường lan tràn và di căn theo đường máu", options: ["Cột 1 đúng, Cột 2 đúng và Cột 2 giải thích được cho cột 1", "Cột 1 đúng, Cột 2 đúng và cột 2 không giải thích được cho cột 1", "Cột 1 đúng, Cột 2 sai", "Cột 1 sai, Cột 2 đúng", "Cột 1 sai, Cột 2 sai"], correctAnswer: "Cột 1 đúng, Cột 2 sai", explanation: "Cột 1 đúng nhưng cột 2 sai. Ung thư cổ tử cung lan tràn nhanh nhưng con đường di căn chính và sớm nhất là đường bạch huyết, không phải đường máu." },
+            { question: "Chọn đáp án đúng: Cột 1: Trong ung thư cổ tử cung giai đoạn muộn thường ra huyết bất thường, vì Cột 2: Tăng sinh và hoại tử tổ chức ung thư + mạch máu tân tạo", options: ["Cột 1 đúng, Cột 2 đúng và Cột 2 giải thích được cho cột 1", "Cột 1 đúng, Cột 2 đúng và cột 2 không giải thích được cho cột 1", "Cột 1 đúng, Cột 2 sai", "Cột 1 sai, Cột 2 đúng", "Cột 1 sai, Cột 2 sai"], correctAnswer: "Cột 1 đúng, Cột 2 đúng và Cột 2 giải thích được cho cột 1", explanation: "Sự kết hợp của việc hoại tử mô, làm lộ ra các mạch máu tân tạo mỏng manh, dễ vỡ là nguyên nhân chính gây ra tình trạng chảy máu thường xuyên và nặng ở giai đoạn muộn." },
+            { question: "Biện pháp tốt nhất để chẩn đoán xác định loạn sản và ung thư trong biểu mô cổ tử cung:", options: ["Khám phụ khoa thông thường", "Soi cổ tử cung", "Phiến đồ tế bào âm đạo cổ tử cung", "Sinh thiết cổ tử cung hàng loạt", "Soi cổ tử cung + phiến đồ tế bào âm đạo cổ tử cung + sinh thiết cổ tử cung khi cần thiết."], correctAnswer: "Soi cổ tử cung + phiến đồ tế bào âm đạo cổ tử cung + sinh thiết cổ tử cung khi cần thiết.", explanation: "Sự kết hợp của bộ ba này tạo nên một quy trình chẩn đoán hoàn chỉnh: Pap smear để sàng lọc, soi cổ tử cung để xác định vị trí và đánh giá tổn thương, và sinh thiết để có chẩn đoán mô học cuối cùng." },
+            { question: "Chọn đáp án đúng: Cột 1: Khám phụ khoa thông thường không thể phát hiện tiền ung thư và ung thư giai đoạn O cổ tử cung, vì Cột 2: Chỉ thấy một vùng đỏ quanh lỗ ngoài tử cung và câu schiller (-)", options: ["Cột 1 đúng, Cột 2 đúng và Cột 2 giải thích được cho cột 1", "Cột 1 đúng, Cột 2 đúng và cột 2 không giải thích được cho cột 1", "Cột 1 đúng, Cột 2 sai", "Cột 1 sai, Cột 2 đúng", "Cột 1 sai, Cột 2 sai"], correctAnswer: "Cột 1 đúng, Cột 2 đúng và Cột 2 giải thích được cho cột 1", explanation: "Tổn thương tiền ung thư và ung thư tại chỗ là những thay đổi vi thể, không thể nhìn thấy bằng mắt thường. Cổ tử cung có thể trông hoàn toàn bình thường hoặc chỉ có biểu hiện viêm nhẹ không đặc hiệu." },
+            { question: "Chọn phương pháp điều trị thích hợp đối với ung thư cổ tử cung cần dựa vào:", options: ["Tuổi của bệnh nhân", "Nhu cầu sinh đẻ", "Giai đoạn của bệnh", "Kết quả của phẫu thuật", "Giai đoạn của bệnh + tuổi + kết quả giải phẫu bệnh"], correctAnswer: "Giai đoạn của bệnh + tuổi + kết quả giải phẫu bệnh", explanation: "Việc lựa chọn phương pháp điều trị là một quyết định phức tạp, phải cân nhắc nhiều yếu tố: giai đoạn bệnh (quan trọng nhất), tuổi, tổng trạng, mong muốn sinh sản của bệnh nhân và đặc điểm mô học của khối u." },
+            { question: "Một phụ nữ trẻ 30 tuổi đã có 1 con, được chẩn đoán là ung thư biểu mô lát cổ tử cung giai đoạn IA phương pháp điều trị thích hợp nhất là:", options: ["Khoét chóp cổ tử cung", "Cắt cụt cổ tử cung", "Cắt tử cung toàn phần", "Lase CO2", "Áp lạnh cổ tử cung bằng khí Nitơ"], correctAnswer: "Cắt tử cung toàn phần", explanation: "Đối với giai đoạn IA (vi xâm lấn), nếu bệnh nhân không còn nhu cầu sinh con, cắt tử cung toàn phần đơn giản là phương pháp điều trị triệt để và an toàn. Khoét chóp chỉ dành cho trường hợp muốn bảo tồn khả năng sinh sản." },
+            { question: "Tất cả các câu sau về so sánh giữa ung thư cổ tử cung tế bào tuyến và ung thư cổ tử cung tế bào gai đều đúng, NGOẠI TRỪ :", options: ["Ung thư tế bào tuyến ít gặp hơn.", "Ung thư tế bào tuyến thường gặp ở người trẻ tuổi hơn.", "Ung thư tế bào tuyến cũng có dạng sùi, dạng loét như ung thư tế bào gai.", "Ung thư biểu mô trụ ít nhạy cảm với tia xạ."], correctAnswer: "Ung thư tế bào tuyến cũng có dạng sùi, dạng loét như ung thư tế bào gai.", explanation: "Lặp lại câu hỏi trước. Ung thư biểu mô tuyến thường phát triển trong kênh cổ tử cung nên khó quan sát thấy tổn thương sùi, loét ở bên ngoài trong giai đoạn sớm." }
+        ];
+
+
+        const quizContainer = document.getElementById('quiz-container');
+        const resultsContainer = document.getElementById('results-container');
+        const scoreElement = document.getElementById('score');
+        const submitBtn = document.getElementById('submit-btn');
+        const retryBtn = document.getElementById('retry-btn');
+
+        function displayQuiz() {
+            quizContainer.innerHTML = '';
+            quizData.forEach((item, index) => {
+                const questionEl = document.createElement('div');
+                questionEl.classList.add('question-card', 'rounded-lg', 'shadow-md', 'p-6', 'mb-6');
+                
+                let optionsHtml = '';
+                // Sanitize option to create a valid ID
+                const sanitizeId = (text) => text.replace(/[^a-zA-Z0-9]/g, '-');
+                
+                item.options.forEach((option, optionIndex) => {
+                    const optionId = `q${index}_${optionIndex}_${sanitizeId(option)}`;
+                    optionsHtml += `
+                        <div>
+                            <input type="radio" name="question${index}" id="${optionId}" value="${option}">
+                            <label for="${optionId}" class="option-label">${option}</label>
+                        </div>
+                    `;
+                });
+
+                questionEl.innerHTML = `
+                    <p class="text-lg font-semibold mb-4">${index + 1}. ${item.question}</p>
+                    <div class="options">${optionsHtml}</div>
+                `;
+                quizContainer.appendChild(questionEl);
+            });
+        }
+
+        function submitQuiz() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            let score = 0;
+            resultsContainer.innerHTML = ''; 
+
+            quizData.forEach((item, index) => {
+                const selectedOption = document.querySelector(`input[name="question${index}"]:checked`);
+                const userAnswer = selectedOption ? selectedOption.value : null;
+
+                const questionResultEl = document.createElement('div');
+                questionResultEl.classList.add('question-card', 'rounded-lg', 'shadow-md', 'p-6', 'mb-6');
+
+                let resultClass = 'result-incorrect';
+                let answerHtml = `<p class="text-gray-700">Bạn chưa trả lời.</p>`;
+                if (userAnswer) {
+                    if (userAnswer === item.correctAnswer) {
+                        score++;
+                        resultClass = 'result-correct';
+                        answerHtml = `<p>Bạn đã chọn: <span class="font-semibold text-green-700">${userAnswer} (Chính xác)</span></p>`;
+                    } else {
+                         answerHtml = `<p>Bạn đã chọn: <span class="font-semibold user-answer-highlight-wrong">${userAnswer} (Không chính xác)</span></p>`;
+                    }
+                }
+                
+                questionResultEl.classList.add(resultClass);
+                
+                let optionsResultHtml = `
+                    <p class="font-semibold text-lg mb-4">${index + 1}. ${item.question}</p>
+                    ${answerHtml}
+                    <p>Đáp án đúng là: <span class="correct-answer-highlight">${item.correctAnswer}</span></p>
+                    <p class="text-sm text-gray-600 mt-2"><span class="font-semibold">Giải thích:</span> ${item.explanation || 'Không có giải thích.'}</p>
+                `;
+
+                questionResultEl.innerHTML = optionsResultHtml;
+                resultsContainer.appendChild(questionResultEl);
+            });
+            
+            scoreElement.innerHTML = `<h2 class="text-2xl font-bold text-teal-700">Bạn đã trả lời đúng ${score} trên ${quizData.length} câu</h2>`;
+            resultsContainer.prepend(scoreElement);
+
+            quizContainer.classList.add('hidden');
+            submitBtn.classList.add('hidden');
+            resultsContainer.classList.remove('hidden');
+            retryBtn.classList.remove('hidden');
+        }
+
+        function retryQuiz() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            resultsContainer.classList.add('hidden');
+            retryBtn.classList.add('hidden');
+            quizContainer.classList.remove('hidden');
+            submitBtn.classList.remove('hidden');
+            displayQuiz(); // Re-render to clear selections
+        }
+
+        submitBtn.addEventListener('click', submitQuiz);
+        retryBtn.addEventListener('click', retryQuiz);
+
+        // Initial display
+        displayQuiz();
+    </script>
+</body>
+</html>
+
